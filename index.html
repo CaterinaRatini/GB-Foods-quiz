@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RGM Knowledge Check</title>
+  <style>
+    :root {
+      --brand:#FF5001; /* GB Foods orange */
+      --brand-700:#e34800;
+      --brand-800:#c53e00;
+      --bg:#ffffff;
+      --card:#ffffff;
+      --text:#0b0f12;
+      --muted:#4b5563;
+      --danger:#ef4444;
+      --ok:#22c55e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica Neue,Arial;color:var(--text);background:#fff}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    .card{background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:20px;padding:28px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+
+    /* Top brand bar */
+    .brandbar{height:56px;background:var(--brand);border-radius:14px;margin:-10px -10px 18px -10px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+    .brandbar img{height:34px;object-fit:contain;filter:brightness(0) invert(1)}
+    .brandbar .tag{color:#fff;font-weight:700;letter-spacing:.3px}
+
+    header.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:8px}
+    h1{font-size:28px;margin:4px 0 0}
+    .sub{color:var(--muted);margin-top:6px}
+
+    .progress{width:100%;height:10px;background:rgba(0,0,0,.06);border-radius:999px;overflow:hidden}
+    .progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--brand-800),var(--brand));width:0%;transition:width .3s ease}
+
+    .btn{appearance:none;border:none;background:var(--brand);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;cursor:pointer;transition:transform .05s ease,box-shadow .2s ease,background .2s ease;box-shadow:0 6px 16px rgba(255,80,1,.3)}
+    .btn.secondary{background:transparent;border:1px solid rgba(0,0,0,.12);color:var(--text)}
+    .btn.ghost{background:transparent;color:var(--muted);border-color:transparent;box-shadow:none}
+    .btn[disabled]{opacity:.6;cursor:not-allowed}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .spaced{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+    .q-card{margin-top:18px;padding:18px;border-radius:16px;background:var(--card);border:1px solid rgba(0,0,0,.06)}
+    .q-meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .q-text{font-size:18px;line-height:1.45;color:var(--brand)}
+
+    .opts{margin-top:16px;display:grid;gap:10px}
+    .opt{border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:12px 12px;cursor:pointer;background:#fff;display:flex;align-items:flex-start;gap:12px}
+    .opt:hover{border-color:rgba(0,0,0,.2)}
+    .opt input{margin-top:3px}
+    .opt.correct{border-color:rgba(34,197,94,.7);background:rgba(34,197,94,.08)}
+    .opt.incorrect{border-color:rgba(239,68,68,.7);background:rgba(239,68,68,.08)}
+    .opt .letter{width:26px;height:26px;border-radius:8px;display:inline-grid;place-items:center;background:var(--brand);color:#fff;font-size:12px;font-weight:700}
+    .opt .txt{flex:1;color:#111}
+
+    .hint{font-size:13px;color:var(--muted);margin-top:6px}
+    .foot{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+    .rank-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+    .rank-item{padding:10px 12px;border-radius:10px;border:1px dashed rgba(0,0,0,.18);background:#fafafa;display:flex;align-items:center;gap:10px}
+    .drag{width:26px;height:26px;border-radius:8px;display:inline-grid;place-items:center;background:#efefef;color:#666;font-size:12px;cursor:grab}
+
+    .stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    .pill{padding:10px 12px;background:#fafafa;border:1px solid rgba(0,0,0,.08);border-radius:12px}
+    .small{font-size:13px;color:var(--muted)}
+  
+    .explain{margin-top:10px;font-size:14px;color:var(--muted);border-left:3px solid rgba(0,0,0,.12);padding-left:10px}
+    
+/* Hide inline per-question explanations; final page will show them */
+[id^="explain-"]{display:none !important;}
+
+
+/* === Override: remove per-question green/red correctness visuals === */
+[id^="wrong-"]{ display:none !important; } /* hide 'Wrong' banners during questions */
+.correct, .incorrect{
+  background: var(--surface, transparent) !important;
+  border-color: var(--outline, rgba(0,0,0,0.12)) !important;
+  color: inherit !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.correct::before, .correct::after, .incorrect::before, .incorrect::after{ display:none !important; }
+/* keep hover/focus states intact */
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="brandbar" id="brandbar">
+        <div id="gbLogo" class="tag">GB Foods</div>
+        <div id="mlLogo" class="tag">Monstarlab</div>
+      </div>
+      <header class="hero">
+        <div>
+          <h1 id="title">RGM Knowledge Check</h1>
+          <div class="sub">38 questions. ~20–30 minutes.</div>
+        </div>
+      </header>
+      <div class="spaced" style="margin:8px 0 16px;">
+        <div class="progress" aria-label="Progress"><span id="bar" style="width:0%"></span></div>
+        <div class="small"><span id="count">0</span>/<span id="total">0</span></div>
+      </div>
+
+      <div id="stage"></div>
+
+      <div class="foot">
+        <button class="btn secondary" id="prevBtn" disabled>Back</button>
+        <div class="row">
+          <button class="btn ghost" id="reviewBtn" style="display:none">Review</button>
+          <button class="btn" id="nextBtn">Start</button>
+        </div>
+      </div>
+    </div>
+    <div class="small" style="opacity:.8;margin-top:10px;display:none">Customize logos and colors in the <code>CONFIG</code> section.</div>
+  </div>
+
+  <script>
+    // ===== CONFIG =====
+    const CONFIG = {
+      brandName: "GB Foods",
+      primaryColor: "#FF5001",
+      gbLogoURL: "",          // paste a hosted URL for the GB Foods logo (white will look best)
+      partnerLogoURL: "",     // paste a hosted URL for the Monstarlab logo (white)
+      revealAnswers: false,    // participants only see "Wrong" markers, not scores
+      requireAnswer: true,
+      collectResponses: "none", // "none" | "download" | "google"
+      googleScriptURL: "",
+      showDownloadButton: false,
+    };
+
+    // apply branding
+    document.documentElement.style.setProperty('--brand', CONFIG.primaryColor);
+    document.documentElement.style.setProperty('--brand-700', CONFIG.primaryColor);
+
+    // logos in bar
+    const gb = document.getElementById('gbLogo');
+    const ml = document.getElementById('mlLogo');
+    if (CONFIG.gbLogoURL) gb.innerHTML = `<img src="${CONFIG.gbLogoURL}" alt="GB Foods">`;
+    if (CONFIG.partnerLogoURL) ml.innerHTML = `<img src="${CONFIG.partnerLogoURL}" alt="Monstarlab">`;
+
+    // ===== QUESTIONS DATA (same set you approved) =====
+    
+    // Lightweight, keyword-based explanations for correct answers.
+    // Keeps the site behavior untouched; only reveals a short note when feedback is shown.
+    function getExplanation(q){
+      const t = (q.text || "").toLowerCase();
+      // Elasticity / pricing
+      if(t.includes("elastic") || t.includes("elasticity")){
+        return "<strong>Why:</strong> Price elasticity = %ΔQ / %ΔP. Inelastic (|PE| < 1) means volume falls proportionally less than price rises, so value can still grow.";
+      }
+      // Magic price points / Van Westendorp
+      if(t.includes("van westendorp") || t.includes("magic price") || t.includes("price point")){
+        return "<strong>Why:</strong> Magic price points and Van Westendorp help find acceptable price corridors and thresholds where small price moves change demand disproportionately.";
+      }
+      // Promo ROI, redemption, forward buying, cannibalization
+      if(t.includes("promo") || t.includes("promotion") || t.includes("redemption") || t.includes("forward") || t.includes("cannibal")){
+        return "<strong>Why:</strong> Promo ROI = net incremental margin ÷ investment; uplift must be adjusted for cannibalization, forward buying and redemption to judge true profitability.";
+      }
+      // Governance / trade terms / profit pool
+      if(t.includes("trade terms") || t.includes("governance") || t.includes("profit pool") || t.includes("hidden discount")){
+        return "<strong>Why:</strong> Standardized trade terms and clear forums increase transparency, align incentives and reduce hidden discounts.";
+      }
+      // Indices: API, RPI, CPI, 9-Box, RMS
+      if(t.includes("api") || t.includes("rpi") || t.includes("cpi") || t.includes("relative market share") || t.includes("9 box") || t.includes("9‑box") || t.includes("rms")){
+        return "<strong>Why:</strong> API/RPI/CPI and the 9‑Box (RPI vs RMS) compare price positioning and share to justify moves and identify premium/discount risks.";
+      }
+      // Shrinkflation / PPA
+      if(t.includes("shrinkflation") || t.includes("pack") || t.includes("ppa")){
+        return "<strong>Why:</strong> Price‑Pack Architecture aligns pack sizes and price ladders (incl. shrinkflation cases) to hit psychological thresholds and protect margin.";
+      }
+      // Analytical dimensions
+      if(t.includes("analytical dimension") || t.includes("what is likely to happen") || t.includes("predictive")){
+        return "<strong>Why:</strong> Predictive analysis answers ‘what is likely to happen’, informing scenarios and decisions.";
+      }
+      // Storytelling
+      if(t.includes("storytelling")){
+        return "<strong>Why:</strong> Turning insights into a simple, commercial story drives sell‑in and execution across teams.";
+      }
+      // Sampling / promo types
+      if(t.includes("sampling") || t.includes("gift with purchase") || t.includes("launch phase")){
+        return "<strong>Why:</strong> In launch, value‑added mechanics (e.g., sampling/GWP) build awareness and trial better than deep price cuts.";
+      }
+      // Cross‑elasticity matrices
+      if(t.includes("cross‑elastic") || t.includes("cross-elastic")){
+        return "<strong>Why:</strong> Cross‑elasticity matrices show how price/promo on one SKU shifts volume to or from others (cannibalization).";
+      }
+      // Price-Pack Architecture / PPA / shrinkflation
+      if(t.includes("price-pack") || t.includes("ppa") || t.includes("shrinkflation") || t.includes("pack size")){
+        return "<strong>Why:</strong> PPA aligns sizes and price points to shopper needs and the shelf ladder. Shrinkflation adjusts pack size to hit magic price points while protecting margin—be transparent on value and guard against cannibalization.";
+      }
+      // 9-Box (RPI vs RMS)
+      if(t.includes("9 box") || t.includes("9-box") || (t.includes("relative market share") && t.includes("relative price"))){
+        return "<strong>Why:</strong> The 9-Box crosses Relative Market Share and Relative Price Index. Low RPI with high RMS suggests headroom for price; high RPI with low RMS suggests price is too high or value too weak.";
+      }
+      // Predictive analysis (What is likely to happen?)
+      if(t.includes("likely to happen") || t.includes("predictive")){
+        return "<strong>Why:</strong> Predictive analysis anticipates outcomes using models and scenarios. It helps test price and promo moves before execution and de-risk decisions.";
+      }
+      // Triple-win
+      if(t.includes("triple win") || (t.includes("retailer") && t.includes("consumer") && t.includes("brand"))){
+        return "<strong>Why:</strong> Triple-win thinking aligns consumer value, retailer economics and brand margin. Initiatives that win for all three are more sustainable.";
+      }
+      // Premium positioning KPIs
+      if(t.includes("premium") && (t.includes("kpi") || t.includes("sustain"))){
+        return "<strong>Why:</strong> Sustainability of a premium position is tracked via price realization/index (API/CPI) and share/loyalty (e.g., RMS). Premium must hold value perception, not just price.";
+      }
+      // Profit contribution vs discount level (profit/margin pool)
+      if((t.includes("profit contribution") || t.includes("contribution")) && (t.includes("discount") || t.includes("imbalance"))){
+        return "<strong>Why:</strong> Profit/Margin Pool analysis contrasts each customer’s profit contribution with discounts received to reveal misalignments and guide trade term resets.";
+      }
+      // Impulse categories – promo types
+      if(t.includes("impulse")){
+        return "<strong>Why:</strong> High-impulse categories respond to visibility and light price cues: endcaps, checkout placement, on-pack/engagement activations. Deep discounts are not always required.";
+      }
+      // Redemption rate importance (explicit)
+      if(t.includes("redemption")){
+        return "<strong>Why:</strong> If non-redeemed units are sold to the retailer at the promo price, we invest without consumer benefit. Redemption changes ROI—favor high-redemption mechanics and model both cases.";
+      }
+      // Van Westendorp (explicit)
+      if(t.includes("van westendorp")){
+        return "<strong>Why:</strong> Van Westendorp PSM finds acceptable price corridors and psychological thresholds, supporting price setting and pack architecture decisions.";
+      }
+      // Baseline / multiplier (explicit)
+      if(t.includes("baseline") || t.includes("multiplier")){
+        return "<strong>Why:</strong> Baseline is expected sales without the promo; multiplier = promo volume ÷ baseline. Use comparable baselines with seasonality adjustments to judge true uplift.";
+      }
+
+      // Fallback
+      return "<strong>Why:</strong> See the RGM Playbook section for this topic.";
+    }
+const QUESTIONS = [
+      { id: 'Q1A', type: 'single', text: 'A mainstream beer is priced at €1.00 and sells 5,000 units. The price rises to €1.10, and sales fall to 4,500 units. Which elasticity interpretation fits best?', options: ['Highly elastic demand','Unit elastic demand','Perfectly inelastic demand','Perfectly elastic demand'], correctIndex: 1 },
+      { id: 'Q2A', type: 'single', text: 'A retailer argues against a price increase by pointing to competitor pricing. Which index would most credibly support your position (API compares against the full category average)?', options: ['API – comparison to category average','RMS – relative market share','Promo ROI','VoD %'], correctIndex: 0 },
+      { id: 'Q3A', type: 'single', text: 'Analysis shows strong loyalty and low cross‑elasticities for the SKU. Which strategic move is most defensible?', options: ['Maintain higher price levels, accepting slight volume loss','Match private label prices','Increase promo frequency','Reduce pack sizes'], correctIndex: 0 },
+
+      { id: 'Q1B', type: 'single', text: 'A promotion at €1.50 sells 5,000 units vs. baseline 3,500 at €2.00. Costs are €1.00. Which is the best summary?', options: ['Volume rises but margin per unit falls, risking profit erosion','Sales flat, profit neutral','Volume and profit rise','Promo ROI guaranteed positive'], correctIndex: 0 },
+      { id: 'Q2B', type: 'single', text: 'Out of the extra 1,500 units sold, 20% are forward buying and 25% are cannibalization. What does this imply?', options: ['Most uplift is incremental','About half of uplift is not incremental','All uplift comes from category growth','Forward buying has no impact on ROI'], correctIndex: 1 },
+      { id: 'Q3B', type: 'multi', text: 'Which TWO levers would most improve future promo ROI in this situation?', hint: 'Select two.', options: ['Reduce promo depth','Improve redemption rate','Increase pack size','Shift entirely to online'], correctIndices: [0,1] },
+
+      { id: 'Q1C', type: 'single', text: 'Negotiations show one retailer receives a discount level far above its profit contribution. Which tool best highlights this imbalance?', options: ['Profit pool analysis','Van Westendorp','API','Cross‑elasticity matrix'], correctIndex: 0 },
+      { id: 'Q2C', type: 'rank', text: 'Rank these governance mechanisms by their role in preventing hidden discounts (1 strongest → 3 weakest):', hint: 'Drag to reorder.', items: ['Standardized trade terms templates','Forum escalation processes','Ad‑hoc negotiation flexibility'], correctOrder: ['Standardized trade terms templates','Forum escalation processes','Ad‑hoc negotiation flexibility'] },
+      { id: 'Q3C', type: 'single', text: 'Why is cross‑functional alignment emphasized in governance?', options: ['It ensures Sales leads all negotiations','It allows Finance, Sales, and Marketing to decide on common definitions','It avoids the need for KPIs','It eliminates drift'], correctIndex: 1 },
+
+      { id: 'Q1D', type: 'single', text: 'A new premium SKU enters at RPI 115 and RMS 60. Which risk is most likely?', options: ['Perceived as overpriced vs. competitors','Dominates share through loyalty','Automatically creates positive ROI','Requires no promo support'], correctIndex: 0 },
+      { id: 'Q2D', type: 'single', text: 'Early data shows promo elasticity much higher than baseline elasticity. What does this suggest?', options: ['Promotions drive genuine incremental consumption','Forward buying is low','Cannibalization is eliminated','Magic price points have been crossed'], correctIndex: 0 },
+      { id: 'Q3D', type: 'single', text: 'Which promotional mechanic best builds awareness in the launch phase?', options: ['Sampling or gift with purchase','Multi‑buy mechanics','Shrinkflation','Clearance discounts'], correctIndex: 0 },
+      { id: 'Q4D', type: 'multi', text: 'Which TWO KPIs best monitor sustainability of the premium positioning?', hint: 'Select two.', options: ['Relative Price Index (RPI)','Relative Market Share (RMS)','Promo Redemption','Trade Spend %'], correctIndices: [0,1] },
+
+      { id: 'Q1E', type: 'single', text: 'A pasta promotion drives 20% uplift, but most gains came at the expense of another SKU in the same brand. What is this effect?', options: ['Cannibalization','Drift','Forward buying','Redemption'], correctIndex: 0 },
+      { id: 'Q2E', type: 'single', text: 'How would cross‑elasticity matrices help here?', options: ['Show which SKUs steal volume from each other','Replace promo ROI analysis','Calculate trade term gaps','Eliminate promo intensity'], correctIndex: 0 },
+      { id: 'Q3E', type: 'single', text: 'Which lever best reduces cannibalization in future promotions?', options: ['Stagger promos across SKUs','Increase discount depth','Expand pack sizes','Offer unconditional discounts'], correctIndex: 0 },
+
+      { id: 'Q19', type: 'single', text: 'Why are magic price points critical when adjusting pack architecture?', options: ['Guarantee volume increases in all contexts','Ensure consumers perceive a fair value corridor','Eliminate forward buying','Remove the need for elasticity analysis'], correctIndex: 1 },
+      { id: 'Q20', type: 'single', text: 'Which factor typically reduces price elasticity for a branded product?', options: ['Many substitutes','Strong brand equity and loyalty','Entry into a discount channel','Short time horizon'], correctIndex: 1 },
+      { id: 'Q21', type: 'single', text: 'What is the key advantage of Van Westendorp pricing?', options: ['Estimates elasticity shifts over time','Identifies thresholds of acceptable vs. too expensive','Calculates ROI','Measures promo redemption'], correctIndex: 1 },
+      { id: 'Q22', type: 'single', text: 'Which promo type best suits high‑impulse categories?', options: ['Multi‑pack bundles','End‑of‑aisle displays','Gift with purchase','Couponing'], correctIndex: 1 },
+      { id: 'Q23', type: 'single', text: 'Why is promo redemption rate important?', options: ['Shows uplift cannibalization','Measures how much investment reaches consumers','Calculates forward buying','Tracks drift'], correctIndex: 1 },
+      { id: 'Q24', type: 'single', text: 'Which situation best illustrates shrinkflation?', options: ['Smaller pack at the same price','Larger pack at same price','Temporary price cut','Premium variant at higher price'], correctIndex: 0 },
+      { id: 'Q25', type: 'single', text: 'A promotion achieves strong uplift, but 20% of sales depress next month’s results. Which phenomenon is this?', options: ['Forward buying','Cannibalization','Drift','Promo intensity'], correctIndex: 0 },
+      { id: 'Q26', type: 'single', text: 'Why must trade terms be standardized?', options: ['To simplify reporting','To ensure transparency and reduce hidden discounts','To guarantee category growth','To enforce shrinkflation'], correctIndex: 1 },
+      { id: 'Q27', type: 'single', text: 'What is the danger of over‑investing in promo pressure when gross margin is already declining?', options: ['Accelerates profitability erosion','Guarantees higher redemption','Improves elasticity balance','Eliminates forward buying'], correctIndex: 0 },
+      { id: 'Q28', type: 'single', text: 'Which analytical dimension answers: “What is likely to happen?”', options: ['Descriptive','Diagnostic','Predictive','Prescriptive'], correctIndex: 2 },
+      { id: 'Q29', type: 'single', text: 'What is the role of storytelling in RGM?', options: ['Replace KPIs','Secure buy‑in with compelling commercial narratives','Hide complexity','Simplify ROI'], correctIndex: 1 },
+      { id: 'Q30', type: 'single', text: 'Which would most likely lead to a negative promo ROI despite strong uplift?', options: ['Low discount depth','High cannibalization and forward buying','Limited redemption','Shift toward premium SKUs'], correctIndex: 1 },
+
+      { id: 'Q31', type: 'single', text: 'A branded SKU increases price by 10% while volume falls by 5%. What does this indicate?', options: ['Demand is inelastic','Demand is highly elastic','Demand is unit elastic','Demand is perfectly elastic'], correctIndex: 0 },
+      { id: 'Q32', type: 'single', text: 'A price increase of 10% leads to a 12% volume decline. What is the outcome for net sales?', options: ['Net sales decrease','Net sales remain constant','Net sales increase','Net sales unpredictable'], correctIndex: 0 },
+      { id: 'Q33', type: 'single', text: 'A promotion sells 1,200 extra units. If 25% replace other SKUs in your portfolio, what’s the implication?', options: ['Incremental category growth','Mostly cannibalization','Clear success across the board','Reduction of forward buying'], correctIndex: 1 },
+      { id: 'Q34', type: 'single', text: 'A price cut in a discount channel drives large volume but low margin contribution. How should this be read?', options: ['High elasticity in that channel','Inelastic demand','Promotions unnecessary','Elasticity irrelevant'], correctIndex: 0 },
+      { id: 'Q35', type: 'single', text: 'A beer at a beach bar rises from €2.40 to €3.50, demand falls from 1,000 to 950 units. What does this imply?', options: ['Shoppers extremely price‑sensitive','Demand nearly inelastic','Profitability severely pressured','Promotions very effective'], correctIndex: 1 },
+      { id: 'Q36', type: 'single', text: 'A SKU sells 2,000 units at €2.00 normally. In promo, it sells 2,500 units at €1.60. Costs = €1.00. What’s the best interpretation?', options: ['Higher volume but lower profit per unit, risking erosion','Strong growth in both volume and margin','Neutral result','Cannibalization offsets'], correctIndex: 0 },
+      { id: 'Q37', type: 'single', text: 'A retailer requests deeper discounts to fight private labels. Which metric shows if this would destroy value?', options: ['Gross margin erosion','VoD %','API','Consumer share'], correctIndex: 0 },
+      { id: 'Q38', type: 'single', text: 'A pasta brand raises price by 5%, volumes drop by 3%. What does this show?', options: ['Demand inelastic','Highly elastic','Perfectly elastic','Elasticity irrelevant'], correctIndex: 0 },
+      { id: 'Q39', type: 'single', text: 'A promo at €1.50 sells 5,000 units vs. baseline 3,500 at €2.00. Costs = €1.00. What’s the financial implication?', options: ['Volume rises but margin erodes','Sales and profit both rise','Neutral impact','Guaranteed ROI'], correctIndex: 0 },
+      { id: 'Q40', type: 'single', text: 'A beer at €1.00 increases to €1.10, volumes drop 10%. What’s the elasticity interpretation?', options: ['Unit elastic','Highly inelastic','Perfectly elastic','Cannot be measured'], correctIndex: 0 },
+    ];
+
+    // ===== QUIZ ENGINE =====
+    const stage = document.getElementById('stage');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const reviewBtn = document.getElementById('reviewBtn');
+    const bar = document.getElementById('bar');
+    const count = document.getElementById('count');
+    const total = document.getElementById('total');
+
+    total.textContent = QUESTIONS.length;
+
+    let idx = -1; // -1 = intro
+    let answers = {};
+
+    function setIntro(){
+      stage.innerHTML = `<div class="q-card"><div class="q-text">Welcome! You’ll see 38 questions mixing concise concepts and realistic scenarios. Some items allow multiple selections or ranking.</div><div class="hint">No data is transmitted unless configured. Click Start when ready.</div></div>`;
+      nextBtn.textContent = 'Start'; prevBtn.disabled = true; count.textContent = 0; bar.style.width = '0%';
+    }
+
+    
+    // Shuffle options once per question while keeping correctness in sync
+    function ensureShuffled(q){
+      if(!(q.type==='single' || q.type==='multi')) return;
+      if(q._shuffled) return;
+      const n = Array.isArray(q.options) ? q.options.length : 0;
+      if(n < 2) { q._shuffled = true; return; }
+
+      // Preserve original correct mappings
+      if(typeof q.correctIndex === 'number' && typeof q._origCorrectIndex !== 'number'){
+        q._origCorrectIndex = q.correctIndex;
+      }
+      if(Array.isArray(q.correctIndices) && !Array.isArray(q._origCorrectIndices)){
+        q._origCorrectIndices = q.correctIndices.slice();
+      }
+
+      // Fisher–Yates permutation
+      const perm = Array.from({length:n}, (_,i)=>i);
+      for(let j=n-1;j>0;j--){
+        const s = Math.floor(Math.random()*(j+1));
+        const tmp = perm[j]; perm[j] = perm[s]; perm[s] = tmp;
+      }
+      q._perm = perm;
+
+      // Apply permutation to options
+      q.options = perm.map(i => q.options[i]);
+
+      // Remap correct answer positions to the new indices
+      if(typeof q._origCorrectIndex === 'number'){
+        q.correctIndex = perm.findIndex(i => i === q._origCorrectIndex);
+      }
+      if(Array.isArray(q._origCorrectIndices)){
+        q.correctIndices = q._origCorrectIndices.map(old => perm.findIndex(i => i === old)).sort((a,b)=>a-b);
+      }
+
+      q._shuffled = true;
+    }
+    function renderQuestion(i){
+      const q = QUESTIONS[i];
+      ensureShuffled(q);
+      count.textContent = i+1; bar.style.width = `${((i+1)/QUESTIONS.length)*100}%`;
+      prevBtn.disabled = i===0; nextBtn.textContent = i===QUESTIONS.length-1 ? 'Finish' : 'Next';
+      const saved = answers[q.id]?.value || null;
+      let html = `<div class=\"q-card\" data-qid=\"${q.id}\">`+
+        `<div class=\"q-meta\">Question ${i+1} of ${QUESTIONS.length}${q.type==='multi'?' · Select all that apply':''}${q.type==='rank'?' · Drag to reorder':''}</div>`+
+        `<div class=\"q-text\">${q.text}</div>`;
+      if(q.type==='single' || q.type==='multi'){
+        html += `<div class=\"opts\">`;
+        q.options.forEach((opt,k)=>{
+          const letter = String.fromCharCode(65+k);
+          const isChecked = Array.isArray(saved)? saved.includes(k) : saved===k;
+          html += `<label class=\"opt\" data-k=\"${k}\">`+
+                  `<span class=\"letter\">${letter}</span>`+
+                  `<input type=\"${q.type==='single'?'radio':'checkbox'}\" name=\"${q.id}\" ${isChecked?'checked':''} style=\"accent-color:${CONFIG.primaryColor}\">`+
+                  `<div class=\"txt\">${opt}</div>`+
+                  `</label>`;
+        });
+        html += `</div>`; html += `<div class=\"explain\" id=\"explain-${q.id}\" style=\"display:none\"></div>`;
+        if(q.hint) html += `<div class=\"hint\">${q.hint}</div>`;
+        html += `<div class=\"hint\" id=\"wrong-${q.id}\" style=\"display:none;color:var(--danger);font-weight:700;margin-top:8px\">Wrong</div>`;
+      }
+      if(q.type==='rank'){
+        const items = saved && Array.isArray(saved)? saved : q.items;
+        html += `<ul class=\"rank-list\" id=\"rank-${q.id}\">`+
+                items.map(it=>`<li class=\"rank-item\" draggable=\"true\"><span class=\"drag\">≡</span><span>${it}</span></li>`).join('')+
+                `</ul>`;
+        if(q.hint) html += `<div class=\"hint\">${q.hint}</div>`;
+      }
+      html += `</div>`; html += `<div class=\"explain\" id=\"explain-${q.id}\" style=\"display:none\"></div>`;
+      stage.innerHTML = html;
+
+      if (CONFIG.requireAnswer) nextBtn.disabled = !hasAnswer(q);
+
+      if(q.type==='single' || q.type==='multi'){
+        stage.querySelectorAll('.opt input').forEach(input=>{
+          input.addEventListener('change',()=>{
+            const values = getSelection(q);
+            answers[q.id] = { type:q.type, value:values };
+            revealFeedback(q, values);
+            if (CONFIG.requireAnswer) nextBtn.disabled = !hasAnswer(q);
+          });
+        });
+      }
+      if(q.type==='rank'){
+        enableDrag(document.getElementById(`rank-${q.id}`),(order)=>{
+          answers[q.id] = { type:'rank', value:order };
+          revealFeedback(q, order);
+          if (CONFIG.requireAnswer) nextBtn.disabled = !hasAnswer(q);
+        });
+      }
+    }
+
+    function hasAnswer(q){
+      const a = answers[q.id]?.value;
+      if(q.type==='single') return typeof a === 'number';
+      if(q.type==='multi') return Array.isArray(a) && a.length>0;
+      if(q.type==='rank') return Array.isArray(a) && a.length === q.items.length;
+      return false;
+    }
+    function getSelection(q){
+      if(q.type==='single'){
+        const node = stage.querySelector(`input[name=\"${q.id}\"]:checked`);
+        return node ? Array.prototype.indexOf.call(stage.querySelectorAll(`input[name=\"${q.id}\"]`), node) : null;
+      }
+      if(q.type==='multi'){
+        const nodes = stage.querySelectorAll(`input[name=\"${q.id}\"]`);
+        const arr=[]; nodes.forEach((n,i)=>{ if(n.checked) arr.push(i); }); return arr;
+      }
+      return null;
+    }
+
+    function revealFeedback(q, value){
+      // highlight correct, mark wrong when applicable, and show "Wrong" banner
+      if(q.type==='single'){
+        const chosen = value;
+        let wrong = false;
+        stage.querySelectorAll('.opt').forEach((opt,i)=>{
+          opt.classList.remove('correct','incorrect');
+          if(i===q.correctIndex) opt.classList.add('correct');
+          if(typeof chosen==='number' && i===chosen && chosen!==q.correctIndex){ opt.classList.add('incorrect'); wrong = true; 
+      // Show small explanation (without changing any other behavior)
+      const expEl = document.getElementById(`explain-${q.id}`);
+      if (expEl){
+        const exp = getExplanation(q);
+        if (exp){ expEl.innerHTML = exp; expEl.style.display = 'block'; }
+      }
+    }
+        });
+        const banner = document.getElementById(`wrong-${q.id}`);
+        if (banner) banner.style.display = wrong ? 'block' : 'none';
+      }
+      if(q.type==='multi'){
+        const set = new Set(value);
+        let wrong = false;
+        stage.querySelectorAll('.opt').forEach((opt,i)=>{
+          opt.classList.remove('correct','incorrect');
+          const isTrue = q.correctIndices.includes(i);
+          if(isTrue) opt.classList.add('correct');
+          if(set.has(i) && !isTrue){ opt.classList.add('incorrect'); wrong = true; }
+        });
+        const banner = document.getElementById(`wrong-${q.id}`);
+        if (banner) banner.style.display = wrong ? 'block' : 'none';
+      }
+      if(q.type==='rank'){
+        const ul = stage.querySelector('.rank-list');
+        const current = Array.from(ul.querySelectorAll('.rank-item span:nth-child(2)')).map(s=>s.textContent);
+        const ok = current.every((txt,i)=> txt === q.correctOrder[i]);
+        ul.style.border = ok ? '1px solid rgba(34,197,94,.6)' : '1px solid rgba(239,68,68,.6)';
+      }
+    }
+
+    function enableDrag(listEl,onChange){
+      let dragSrcEl=null;
+      function handleDragStart(e){dragSrcEl=this;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/html',this.innerHTML);this.style.opacity='0.4'}
+      function handleDragOver(e){if(e.preventDefault) e.preventDefault(); e.dataTransfer.dropEffect='move'; return false}
+      function handleDragEnter(){this.classList.add('over')}
+      function handleDragLeave(){this.classList.remove('over')}
+      function handleDrop(e){ if(e.stopPropagation) e.stopPropagation(); if(dragSrcEl!==this){ const srcHTML=dragSrcEl.innerHTML; dragSrcEl.innerHTML=this.innerHTML; this.innerHTML=srcHTML; collectOrder(); } return false }
+      function handleDragEnd(){this.style.opacity='1'; listEl.querySelectorAll('.rank-item').forEach(i=> i.classList.remove('over'))}
+      function collectOrder(){ const order = Array.from(listEl.querySelectorAll('.rank-item span:nth-child(2)')).map(s=>s.textContent); onChange(order); }
+      listEl.querySelectorAll('.rank-item').forEach(item=>{
+        item.addEventListener('dragstart',handleDragStart,false);
+        item.addEventListener('dragenter',handleDragEnter,false);
+        item.addEventListener('dragover',handleDragOver,false);
+        item.addEventListener('dragleave',handleDragLeave,false);
+        item.addEventListener('drop',handleDrop,false);
+        item.addEventListener('dragend',handleDragEnd,false);
+      })
+    }
+
+    function setResults(){
+      stage.innerHTML = `<div class=\"q-card\"><h2 style=\"margin:0\">Thank you</h2><div class=\"q-text\" style=\"color:#111\">Your responses have been recorded locally.</div></div>`;
+      
+      // === Score + Pie summary (NICER) ===
+      try{
+        let right=0, wrong=0, total=0;
+        (Array.isArray(QUESTIONS)?QUESTIONS:[]).forEach(q=>{
+          const a = (answers[q.id]||{}).value;
+          if(q.type==='single'){
+            if(typeof a==='number'){ total++; if(a===q.correctIndex) right++; else wrong++; }
+          }else if(q.type==='multi'){
+            if(Array.isArray(a)){
+              total++;
+              const corr = (q.correctIndices||[]).slice().sort((x,y)=>x-y);
+              const got  = a.slice().sort((x,y)=>x-y);
+              const ok = corr.length===got.length && corr.every((v,i)=>v===got[i]);
+              if(ok) right++; else wrong++;
+            }
+          }else if(q.type==='rank'){
+            if(Array.isArray(a)){
+              total++;
+              const ok = Array.isArray(q.correctOrder) && a.length===q.correctOrder.length && a.every((v,i)=> v===q.correctOrder[i]);
+              if(ok) right++; else wrong++;
+            }
+          }
+        });
+        const wrap = document.createElement('div');
+        wrap.className='q-card';
+        wrap.innerHTML = `
+          <h3 style="margin:0 0 6px">Score summary</h3>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center">
+            <canvas id="scorePie" width="240" height="240" style="max-width:240px"></canvas>
+            <div class="small" id="scoreInfo" style="line-height:1.7"></div>
+          </div>
+          <div class="small" id="legend" style="display:flex;gap:12px;justify-content:center;margin-top:10px"></div>`;
+        stage.appendChild(wrap);
+        
+        const c = document.getElementById('scorePie');
+        if(c){
+          const dpr = window.devicePixelRatio || 1;
+          const size = 240;
+          c.style.width = size + 'px';
+          c.style.height = size + 'px';
+          c.width = Math.floor(size * dpr);
+          c.height = Math.floor(size * dpr);
+          const ctx = c.getContext('2d');
+          ctx.scale(dpr, dpr);
+
+          const cx = size/2, cy = size/2;
+// Ensure the donut never gets clipped: choose a band (thickness) and compute r/inner with a small margin
+const band = 40; // donut thickness
+const margin = 4; // safety margin inside the canvas bounds
+const r = Math.floor(size/2 - band/2 - margin);
+const inner = r - band;
+          const sum = (right+wrong) || 1;
+          const pRight = Math.round((right/sum)*100);
+          const pWrong = 100 - pRight;
+
+          // Info box
+          const infoBox = document.getElementById('scoreInfo');
+          if(infoBox){
+            infoBox.innerHTML = `<div><strong>Correct:</strong> ${right} (${pRight}%)</div>
+              <div><strong>Wrong:</strong> ${wrong} (${pWrong}%)</div>
+              <div><strong>Total:</strong> ${sum}</div>`;
+          }
+
+          // Legend
+          const legend = document.getElementById('legend');
+          const okStroke = getComputedStyle(document.documentElement).getPropertyValue('--ok')?.trim() || '#22c55e';
+          const badStroke = getComputedStyle(document.documentElement).getPropertyValue('--danger')?.trim() || '#ef4444';
+          const okFill = '#86efac';   // light green
+          const badFill = '#fca5a5';  // light red
+          if(legend){
+            legend.innerHTML = `
+              <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:${okFill};border:2px solid ${okStroke}"></span>Correct</span>
+              <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:${badFill};border:2px solid ${badStroke}"></span>Wrong</span>`;
+          
+          // === Interactive end message (based on final percentage) — shown once, after pie/legend ===
+          (function(){
+            try{
+              var p = pRight;
+              var message = "";
+              if(p < 20){ message = "Did you let your pet answer...? 😢"; } else if(p >= 20 && p < 30){ message = "Did you let your pet answer...? 😢"; }
+              else if(p >= 30 && p < 50){ message = "I think you might want to double check the playbook 😅"; }
+              else if(p >= 50 && p < 80){ message = "Not terrible, but you're not an RGM master yet 🤔"; }
+              else if(p >= 80 && p < 90){ message = "Damn, you're an RGM pro! 😎"; }
+              else if(p >= 90 && p <= 100){ message = "You should be a professor at RGM university!!! 🤓"; }
+              if(message){
+                var tip = document.createElement('div');
+                tip.className = 'q-card';
+                tip.style.padding = '10px 12px';
+                tip.style.marginTop = '10px';
+                tip.style.textAlign = 'center';
+                tip.style.fontWeight = '700';
+                tip.textContent = message;
+                // place inside the results wrap, right before the explanations
+                wrap.appendChild(tip);
+              }
+            }catch(_e){/* ignore */}
+          })();
+
+          // === Explanations for wrong answers (moved to last page) ===
+          try{
+            // Build list from final answers (authoritative) so it reflects your latest selections
+            const whyWrap = document.createElement('div');
+            whyWrap.id = 'whyList';
+            whyWrap.className = 'small';
+            whyWrap.style.marginTop = '14px';
+            whyWrap.style.maxWidth = '900px';
+            whyWrap.style.marginLeft = 'auto';
+            whyWrap.style.marginRight = 'auto';
+
+            
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function formatUserAnswer(q, a){
+  try{
+    if(q.type==='single'){
+      if(typeof a==='number' && q.options && typeof q.options[a] !== 'undefined'){
+        return escapeHTML(q.options[a]);
+      }
+    }else if(q.type==='multi'){
+      if(Array.isArray(a) && q.options){
+        if(a.length===0) return '—';
+        return a.map(i => (typeof q.options[i] !== 'undefined' ? escapeHTML(q.options[i]) : ''))
+                .filter(Boolean)
+                .join(', ');
+      }
+    }else if(q.type==='rank'){
+      if(Array.isArray(a)){
+        return '<ol style="margin:4px 0 0 18px">' + a.map(it => '<li>' + escapeHTML(it) + '</li>').join('') + '</ol>';
+      }
+    }
+  }catch(e){}
+  return '—';
+}
+
+
+function formatCorrectAnswer(q){
+  try{
+    if(q.type==='single'){
+      if(typeof q.correctIndex==='number' && q.options && typeof q.options[q.correctIndex] !== 'undefined'){
+        return escapeHTML(q.options[q.correctIndex]);
+      }
+    }else if(q.type==='multi'){
+      if(Array.isArray(q.correctIndices) && q.options){
+        if(q.correctIndices.length===0) return '—';
+        return q.correctIndices.map(i => (typeof q.options[i] !== 'undefined' ? escapeHTML(q.options[i]) : ''))
+                .filter(Boolean)
+                .join(', ');
+      }
+    }else if(q.type==='rank'){
+      if(Array.isArray(q.correctOrder)){
+        return '<ol style="margin:4px 0 0 18px">' + q.correctOrder.map(it => '<li>' + escapeHTML(it) + '</li>').join('') + '</ol>';
+      }
+    }
+  }catch(e){}
+  return '—';
+}
+function isWrong(q, a){
+              if(q.type==='single'){
+                return (typeof a === 'number') && (a !== q.correctIndex);
+              }else if(q.type==='multi'){
+                if(!Array.isArray(a)) return false;
+                const corr = (q.correctIndices||[]).slice().sort((x,y)=>x-y);
+                const got  = a.slice().sort((x,y)=>x-y);
+                if(corr.length !== got.length) return true;
+                for(let i=0;i<corr.length;i++){ if(corr[i] !== got[i]) return true; }
+                return false;
+              }else if(q.type==='rank'){
+                if(!Array.isArray(a) || !Array.isArray(q.correctOrder)) return false;
+                if(a.length !== q.correctOrder.length) return true;
+                for(let i=0;i<a.length;i++){ if(a[i] !== q.correctOrder[i]) return true; }
+                return false;
+              }
+              return false;
+            }
+
+            const items = [];
+(Array.isArray(QUESTIONS)?QUESTIONS:[]).forEach((q,i)=>{
+  const a = (answers[q.id]||{}).value;
+  if(isWrong(q, a)){
+    const exp = getExplanation(q);
+    if(exp){ items.push([i+1, q, a, exp]); }
+  }
+});
+
+            if(items.length){
+              const h = document.createElement('h4');
+              h.textContent = 'Why you were wrong (explanations)';
+              h.style.margin = '18px 0 6px';
+              h.style.textAlign = 'left';
+              whyWrap.appendChild(h);
+
+              const list = document.createElement('div');
+              list.style.display = 'grid';
+              list.style.gridTemplateColumns = '1fr';
+              list.style.gap = '10px';
+
+              
+items.forEach(([num, q, a, exp])=>{
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.style.padding = '10px 12px';
+  card.style.border = '1px solid rgba(0,0,0,0.06)';
+  card.style.boxShadow = 'none';
+
+  const qh = document.createElement('div');
+  qh.innerHTML = `<strong>Q${num}.</strong> ${q.text}`;
+  qh.style.marginBottom = '6px';
+  card.appendChild(qh);
+
+  const body = document.createElement('div');
+  const answeredHTML = `<div class="small" style="margin-bottom:6px"><strong style="color:var(--danger)">What you answered</strong>: ${formatUserAnswer(q, a)}</div>`;
+const rightHTML = `<div class="small" style="margin-bottom:6px"><strong style="color:var(--ok)">Right answer</strong>: ${formatCorrectAnswer(q)}</div>`;
+body.innerHTML = answeredHTML + rightHTML + exp;
+  card.appendChild(body);
+
+  list.appendChild(card);
+});
+
+
+              whyWrap.appendChild(list);
+              wrap.appendChild(whyWrap);
+            }
+          }catch(_e){/*ignore*/}
+
+          }
+
+          function draw(progress){
+            ctx.clearRect(0,0,size,size);
+
+            // Track
+            ctx.beginPath();
+            ctx.arc(cx,cy,r,0,Math.PI*2);
+            ctx.lineWidth = band;
+            ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            const end = -Math.PI/2 + (progress * (right/sum) * Math.PI*2);
+
+            // Correct segment (light green -> solid green)
+            ctx.beginPath();
+            ctx.arc(cx,cy,r,-Math.PI/2, end);
+            ctx.lineWidth = band;
+            const g1 = ctx.createLinearGradient(cx, cy-r, cx, cy+r);
+            g1.addColorStop(0, okFill);
+            g1.addColorStop(1, okStroke);
+            ctx.strokeStyle = g1;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Wrong segment (light red -> solid red)
+            ctx.beginPath();
+            ctx.arc(cx,cy,r, end, -Math.PI/2 + Math.PI*2);
+            ctx.lineWidth = band;
+            const g2 = ctx.createLinearGradient(cx, cy-r, cx, cy+r);
+            g2.addColorStop(0, badFill);
+            g2.addColorStop(1, badStroke);
+            ctx.strokeStyle = g2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Inner fill (donut hole) — match card bg
+            ctx.beginPath();
+            ctx.arc(cx, cy, inner, 0, Math.PI*2);
+            ctx.fillStyle = getComputedStyle(c.closest('.q-card')||document.body).backgroundColor || '#fff';
+            ctx.fill();
+
+            // Center labels — crisp black, no shadow
+            ctx.fillStyle = '#111';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '700 28px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+            const shownRight = Math.round(pRight * progress);
+            ctx.fillText(shownRight + '%', cx, cy-6);
+            ctx.font = '500 12px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+            ctx.fillText('correct', cx, cy+12);
+          }
+
+          // Animate with ease-out
+          const t0 = performance.now();
+          const dur = 800;
+          (function anim(t){
+            const k = Math.min(1, (t - t0)/dur);
+            const eased = 1 - Math.pow(1 - k, 3);
+            draw(eased);
+            if(k < 1) requestAnimationFrame(anim);
+          })(t0);
+        }
+      }catch(e){
+        console.warn('Score pie error', e);
+      }
+      nextBtn.textContent='Restart'; prevBtn.disabled=true;nextBtn.textContent='Restart'; prevBtn.disabled=true;
+    }
+
+    nextBtn.addEventListener('click',()=>{
+      if(idx<0){ idx=0; renderQuestion(idx); return; }
+      if(idx>=0 && idx<QUESTIONS.length-1){ idx++; renderQuestion(idx); return; }
+      if(idx===QUESTIONS.length-1){ setResults(); idx++; return; }
+      idx=0; answers={}; renderQuestion(idx);
+    });
+    prevBtn.addEventListener('click',()=>{ if(idx>0){ idx--; renderQuestion(idx); } });
+
+    setIntro();
+  </script>
+</body>
+</html>
